@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvoLife 0.2.4 — Artificial Life Laboratory</title>
+<style>
+:root{--bg:#071019;--panel:#0d1b28;--panel2:#102333;--line:#20384a;--text:#e8f2f8;--muted:#8da7b8;--green:#72f0b0;--cyan:#70dfff;--red:#ff7185;--gold:#ffd479}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#142b3b 0,#071019 55%);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);background:#071019dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#42d9b0,#327be8);display:grid;place-items:center;color:#06131d;font-weight:900;font-size:20px;box-shadow:0 0 28px #42d9b044}.brand h1{font-size:17px;margin:0;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:11px}
+.pill{border:1px solid #2c5365;border-radius:99px;padding:5px 10px;color:#9bdccf;font-size:11px;letter-spacing:.08em}
+main{max-width:1450px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.8fr);gap:16px}
+.panel{background:linear-gradient(160deg,#102333ee,#0a1722ee);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0003}
+.world-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);gap:12px}.world-head strong{font-size:13px}.world-head span{color:var(--muted);font-size:11px}
+#world{width:100%;height:min(65vw,620px);min-height:390px;display:block;background:radial-gradient(ellipse at 50% 50%,#112d3d 0,#081722 60%,#061019 100%);cursor:grab}
+#world:active{cursor:grabbing}.controls{display:flex;flex-wrap:wrap;gap:8px;padding:13px 15px;border-top:1px solid var(--line);align-items:center}
+button,select,input{font:inherit}.init{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.init input{width:64px;background:#0b1924;color:var(--text);border:1px solid #2b5065;border-radius:9px;padding:7px 8px}button{background:#173246;color:var(--text);border:1px solid #2b5065;border-radius:9px;padding:8px 12px;cursor:pointer}button:hover{background:#20465d}button.primary{background:linear-gradient(135deg,#1d9c82,#2479a9);border:0;color:#fff;font-weight:650}button:disabled{opacity:.4;cursor:not-allowed}
+.speed{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-left:auto}input[type=range]{accent-color:#5be0bb;width:105px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:12px}.stat{padding:11px;border:1px solid var(--line);border-radius:11px;background:#0b1924}.stat b{font-size:22px;display:block;letter-spacing:-.04em}.stat span{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.side{display:flex;flex-direction:column;gap:16px}.section{padding:15px}.section h2{font-size:13px;margin:0 0 12px;letter-spacing:.04em}.muted{color:var(--muted)}.legend{display:grid;grid-template-columns:1fr 1fr;gap:9px}.key{display:flex;align-items:center;gap:8px;color:#c4d5df;font-size:12px}.dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.organism{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1924;min-height:80px}.organism h3{margin:0 0 6px;font-size:14px}.organism p{margin:3px 0;color:var(--muted);font-size:12px}.meter{height:6px;background:#203747;border-radius:9px;overflow:hidden;margin-top:5px}.meter i{display:block;height:100%;background:linear-gradient(90deg,#3ecda0,#b5f18a);border-radius:9px}
+.log{max-height:210px;overflow:auto;display:flex;flex-direction:column;gap:7px}.event{font-size:11px;color:#b9cbd5;border-left:2px solid #31576a;padding:3px 8px}.event b{color:#8be3c5;font-weight:600}
+.settings{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;color:#c5d6df;font-size:12px}.settings input{width:110px}.settings output{color:var(--gold);font-variant-numeric:tabular-nums}
+footer{max-width:1450px;margin:0 auto;padding:0 18px 22px;color:#708b9d;font-size:11px}
+@media(max-width:900px){main{grid-template-columns:1fr}#world{height:470px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}}
+@media(max-width:580px){header{padding:12px}.pill{display:none}main{padding:10px;gap:10px}.side{display:flex}#world{min-height:340px;height:95vw}.stats{grid-template-columns:repeat(2,1fr)}.speed{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">E</div><div><h1>EVOLIFE <span style="color:#7de4c1">0.2.4</span></h1><small>Artificial Life Laboratory · 3D ecosystem prototype</small></div></div><div class="pill">EXPERIMENTO AUTÓNOMO</div></header>
+<main>
+<section class="panel">
+ <div class="world-head"><div><strong>UNIVERSO CÚBICO</strong><br><span>Espacio tridimensional · arrastra para rotar la cámara</span></div><span id="status">● SIMULANDO</span></div>
+ <canvas id="world" aria-label="Visualización tridimensional del ecosistema"></canvas>
+ <div class="controls">
+  <button class="primary" id="toggle">Ⅱ Pausar</button><button id="step">＋ 1 paso</button><button id="new">↻ Nuevo universo</button><button id="save">Guardar</button><button id="load">Cargar</button>
+  <label class="init">Organismos iniciales <input id="initial" type="number" min="1" max="100" value="10"></label>
+  <label class="speed">Velocidad <input id="speed" type="range" min="1" max="12" value="5"><b id="speedVal">5×</b></label>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="pop">0</b><span>Organismos vivos</span></div><div class="stat"><b id="age">0</b><span>Edad del universo</span></div><div class="stat"><b id="gen">0</b><span>Generación máxima</span></div><div class="stat"><b id="food">0</b><span>Alimento disponible</span></div>
+ </div>
+</section>
+<aside class="side">
+ <section class="panel section"><h2>ECOSISTEMA</h2><div class="legend">
+  <div class="key"><i class="dot" style="color:#69efaa;background:#69efaa"></i> Nutrientes</div><div class="key"><i class="dot" style="color:#ff667d;background:#ff667d"></i> Toxinas</div>
+  <div class="key"><i class="dot" style="color:#a8b7c4;background:#a8b7c4"></i> Materia neutra</div><div class="key"><i class="dot" style="color:#d5a0ff;background:#d5a0ff"></i> Recurso dual</div>
+  <div class="key"><i class="dot" style="color:#65dfff;background:#65dfff"></i> Organismos</div><div class="key"><i class="dot" style="color:#ffc66d;background:#ffc66d"></i> Organismo seleccionado</div>
+ </div><p class="muted" style="font-size:11px;margin:12px 0 0">Los recursos duales aportan energía, pero también pueden causar daño si el organismo no tiene tolerancia suficiente.</p></section>
+ <section class="panel section"><h2>INSPECTOR BIOLÓGICO</h2><div id="inspector" class="organism"><h3>Ningún organismo seleccionado</h3><p>Haz clic en un organismo del cubo para examinarlo.</p></div></section>
+ <section class="panel section"><h2>CONDICIONES DEL MUNDO</h2><div class="settings">
+  <label for="foodCap">Producción de nutrientes</label><div><input id="foodCap" type="range" min="20" max="180" value="75"><output id="foodCapVal">75</output></div>
+  <label for="toxins">Presencia de toxinas</label><div><input id="toxins" type="range" min="0" max="100" value="28"><output id="toxinsVal">28%</output></div>
+  <label for="mutation">Mutación genética</label><div><input id="mutation" type="range" min="1" max="30" value="9"><output id="mutationVal">9%</output></div>
+ </div><p class="muted" style="font-size:11px;margin:12px 0 0">Puedes cambiar las condiciones durante la simulación. Los cambios afectan a los pasos siguientes.</p></section>
+ <section class="panel section"><h2>DIARIO DEL UNIVERSO</h2><div class="log" id="log"><div class="event">El universo está preparado para recibir su primera población.</div></div></section>
+</aside>
+</main>
+<footer>EvoLife es una simulación experimental de vida artificial, no una simulación biológica validada ni una afirmación de consciencia. Prototipo local 0.2.4 · Los fundadores comienzan junto a pequeños bancos de nutrientes para permitir el establecimiento de un linaje. El progreso se conserva mediante Guardar/Cargar.</footer>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const SIZE=100,MAX_POP=180;
+let organisms=[],resources=[],age=0,maxGen=0,nextId=1,paused=false,selected=null,steps=0;
+let yaw=-.55,pitch=.35,zoom=1,drag=null,lastLogAge=-1;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function vec(){return {x:rand(8,92),y:rand(8,92),z:rand(8,92)}}
+function makeOrg(parent=null){
+ const p=parent||vec(),mut=+$('mutation').value/100;
+ const mutate=(v,scale)=>v+(Math.random()<mut?rand(-scale,scale):0);
+ return {id:nextId++,x:clamp(mutate(p.x,8),2,98),y:clamp(mutate(p.y,8),2,98),z:clamp(mutate(p.z,8),2,98),
+ vx:rand(-.35,.35),vy:rand(-.35,.35),vz:rand(-.35,.35),energy:parent?rand(48,62):85,age:0,gen:parent?parent.gen+1:0,
+ speed:clamp(mutate(parent?parent.speed:rand(.45,.85),.15),.25,1.25),
+ efficiency:clamp(mutate(parent?parent.efficiency:rand(.75,1.25),.16),.5,1.5),
+ tolerance:clamp(mutate(parent?parent.tolerance:rand(.2,.8),.2),0,1),
+ neurons:clamp(Math.round(mutate(parent?parent.neurons:rand(3,7),2)),2,16),
+ reproCooldown:0,health:100,
+ color:parent?parent.color:(`hsl(${Math.floor(rand(155,205))} 85% 68%)`),
+ brain:Array.from({length:5},()=>rand(-1,1)),birth:age};
+}
+function addResource(type){let p=vec();resources.push({x:p.x,y:p.y,z:p.z,type,life:type==='food'?rand(450,850):rand(600,1000),phase:rand(0,6.28)});}
+function reset(){
+ organisms=[];resources=[];age=0;maxGen=0;nextId=1;selected=null;
+ const count=clamp(Math.round(+$('initial').value)||10,1,100);$('initial').value=count;
+ // Cada fundador comienza junto a un pequeño banco de nutrientes.
+ const patch=count===1?32:Math.max(4,Math.round(80/count));
+ for(let n=0;n<count;n++){
+  const founder=makeOrg();founder.energy=count===1?108:85;
+  if(count===1){founder.x=founder.y=founder.z=50}
+  organisms.push(founder);
+  for(let i=0;i<patch;i++){let a=rand(0,Math.PI*2),u=rand(-1,1),r=rand(2.2,5.2),q=Math.sqrt(1-u*u);resources.push({x:clamp(founder.x+r*q*Math.cos(a),3,97),y:clamp(founder.y+r*u,3,97),z:clamp(founder.z+r*q*Math.sin(a),3,97),type:'food',life:rand(1100,1600),phase:rand(0,6.28)});}
+ }
+ for(let i=0;i<55;i++)addResource('food');
+ for(let i=0;i<22;i++)addResource('toxin');for(let i=0;i<15;i++)addResource('neutral');for(let i=0;i<12;i++)addResource('dual');
+ log(count===1?'Comienza un nuevo universo con un organismo fundador.':`Comienza un nuevo universo con ${count} organismos fundadores.`);updateUI();
+}
+function log(s){let el=document.createElement('div');el.className='event';el.innerHTML=`<b>t=${age.toLocaleString('es-ES')}</b> · ${s}`;$('log').prepend(el);while($('log').children.length>35)$('log').lastChild.remove();}
+function dist(a,b){let x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return Math.sqrt(x*x+y*y+z*z)}
+function nearest(o,type){let best=null,bd=Infinity;for(let r of resources)if(r.type===type){let d=dist(o,r);if(d<bd){bd=d;best=r}}return best}
+function move(o){
+ const f=nearest(o,'food'),bad=nearest(o,'toxin'),dual=nearest(o,'dual');
+ let tx=0,ty=0,tz=0;
+ if(f){const d=Math.max(1,dist(o,f));tx+=(f.x-o.x)/d;ty+=(f.y-o.y)/d;tz+=(f.z-o.z)/d}
+ if(bad&&dist(o,bad)<12){const d=Math.max(1,dist(o,bad));tx-=(bad.x-o.x)/d*.9;ty-=(bad.y-o.y)/d*.9;tz-=(bad.z-o.z)/d*.9}
+ if(dual && o.tolerance>.58){const d=Math.max(1,dist(o,dual));tx+=(dual.x-o.x)/d*.2;ty+=(dual.y-o.y)/d*.2;tz+=(dual.z-o.z)/d*.2}
+ // El movimiento tiene una dirección sensorial dominante; la variación genética
+ // modula la respuesta, pero no debe convertir el desplazamiento en ruido aleatorio.
+ const n=o.brain||[0,0,0];
+ const noise=0.0015;
+ o.vx+=(tx*(.105+n[0]*.006)+rand(-noise,noise))*o.speed;
+ o.vy+=(ty*(.105+n[1]*.006)+rand(-noise,noise))*o.speed;
+ o.vz+=(tz*(.105+n[2]*.006)+rand(-noise,noise))*o.speed;
+ const damp=.91;o.vx*=damp;o.vy*=damp;o.vz*=damp;
+ const max=o.speed*.58,sp=Math.hypot(o.vx,o.vy,o.vz);
+ if(sp>max){o.vx*=max/sp;o.vy*=max/sp;o.vz*=max/sp}
+ o.x+=o.vx;o.y+=o.vy;o.z+=o.vz;
+ for(let k of ['x','y','z']){if(o[k]<2||o[k]>98){o[k]=clamp(o[k],2,98);o['v'+k]*=-.65}}
+}
+function step(){
+ age++;steps++;
+ // gentle resource renewal, bounded by ecological production rather than population
+ const cap=+$('foodCap').value;
+ let foodCount=resources.filter(r=>r.type==='food').length;
+ if(foodCount<cap && Math.random()<.32)addResource('food');
+ const toxinChance=+$('toxins').value/100;
+ if(resources.filter(r=>r.type==='toxin').length<Math.round(10+toxinChance*55)&&Math.random()<.035*toxinChance)addResource('toxin');
+ if(resources.filter(r=>r.type==='dual').length<16&&Math.random()<.012)addResource('dual');
+ for(let r of resources)r.life--;
+ resources=resources.filter(r=>r.life>0);
+ for(let o of organisms){
+  o.age++;move(o);
+  o.energy-=((.065+o.speed*.045+o.neurons*.004)/o.efficiency);
+  for(let r of resources){
+   if(r.life<=0)continue;
+   let d=dist(o,r);
+   if(d<2.5){
+    if(r.type==='food'){o.energy+=22*o.efficiency;r.life=0}
+    else if(r.type==='toxin'){o.energy-= (8+16*(1-o.tolerance));o.health=(o.health??100)- (8+18*(1-o.tolerance));r.life=0}
+    else if(r.type==='dual'){o.energy+=o.tolerance*16-(1-o.tolerance)*12;o.health=(o.health??100)-(1-o.tolerance)*13;r.life=0}
+    else if(r.type==='neutral'){o.vx+=rand(-.25,.25);o.vy+=rand(-.25,.25);o.vz+=rand(-.25,.25)}
+   }
+  }
+  o.energy=clamp(o.energy,0,120);o.health=o.health??100;
+  if(o.health>0&&o.energy>40)o.health=Math.min(100,o.health+.02);
+ }
+ resources=resources.filter(r=>r.life>0);
+ const newborn=[];
+ for(let o of organisms){
+  o.reproCooldown=Math.max(0,(o.reproCooldown||0)-1);
+  if(o.energy>=88&&o.age>=35&&o.reproCooldown===0&&organisms.length+newborn.length<MAX_POP){
+   o.energy-=34;o.reproCooldown=95;
+   let child=makeOrg(o);
+   // La descendencia hereda el cerebro del progenitor con pequeñas mutaciones.
+   child.brain=(o.brain||[0,0,0,0,0]).map(v=>clamp(v+(Math.random()<+$('mutation').value/100?rand(-.12,.12):0),-1,1));
+   child.x=clamp(o.x+rand(-1.8,1.8),2,98);child.y=clamp(o.y+rand(-1.8,1.8),2,98);child.z=clamp(o.z+rand(-1.8,1.8),2,98);
+   child.energy=48;child.reproCooldown=130;
+   newborn.push(child);maxGen=Math.max(maxGen,child.gen);
+   log(`Nace el organismo #${child.id}, generación ${child.gen}.`);
+  }
+ }
+ organisms.push(...newborn);
+ const before=organisms.length;organisms=organisms.filter(o=>o.energy>0&&o.health>0&&o.age<2600);
+ if(organisms.length<before)log(`${before-organisms.length} organismo(s) han muerto.`);
+ if(organisms.length===0){paused=true;$('status').textContent='● UNIVERSO EXTINTO';$('toggle').textContent='▶ Reanudar';log('La población se ha extinguido. El experimento se detiene.')}
+ if(age%250===0)log(`Población: ${organisms.length}. Recursos alimenticios: ${resources.filter(r=>r.type==='food').length}.`);
+ if(selected&&!organisms.some(o=>o.id===selected))selected=null;
+}
+function project(p){
+ const x=p.x-50,y=p.y-50,z=p.z-50,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const rx=x*cy-z*sy,rz=x*sy+z*cy,ry=y*cp-rz*sp,depth=y*sp+rz*cp;
+ const scale=Math.min(canvas.clientHeight*.0053,canvas.clientWidth*.0062)*zoom/(1+depth*.004);
+ return {x:canvas.clientWidth/2+rx*scale,y:canvas.clientHeight/2+ry*scale,scale,depth};
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+ if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr)){canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const W=w,H=h;ctx.clearRect(0,0,W,H);
+ const corners=[[0,0,0],[100,0,0],[100,100,0],[0,100,0],[0,0,100],[100,0,100],[100,100,100],[0,100,100]].map(p=>project({x:p[0],y:p[1],z:p[2]}));
+ const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+ ctx.strokeStyle='#4d8196';ctx.lineWidth=1.2;ctx.shadowColor='#56d9ed';ctx.shadowBlur=8;
+ for(let [a,b] of edges){ctx.beginPath();ctx.moveTo(corners[a].x,corners[a].y);ctx.lineTo(corners[b].x,corners[b].y);ctx.stroke()}
+ ctx.shadowBlur=0;
+ // depth-sorted particles
+ const items=[];
+ for(let r of resources){let p=project(r);items.push({p,obj:r})}
+ for(let o of organisms){let p=project(o);items.push({p,obj:o,org:true})}
+ items.sort((a,b)=>b.p.depth-a.p.depth);
+ for(let item of items){let {p,obj}=item;let rad=item.org?clamp(2.1+p.scale*.13,2,7):obj.type==='neutral'?2.4:3.3;
+  let color=item.org?(obj.id===selected?'#ffc66d':obj.color):({food:'#69efaa',toxin:'#ff667d',neutral:'#a8b7c4',dual:'#d5a0ff'}[obj.type]);
+  ctx.globalAlpha=item.org?.95:.75;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=item.org?10:7;
+  ctx.beginPath();ctx.arc(p.x,p.y,rad,0,Math.PI*2);ctx.fill();
+  if(item.org&&obj.id===selected){ctx.shadowBlur=0;ctx.strokeStyle='#fff0b8';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,rad+4,0,Math.PI*2);ctx.stroke()}
+ }
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+ ctx.fillStyle='#8da7b8';ctx.font='11px system-ui';ctx.fillText('X · Y · Z',14,H-14);
+}
+function updateInspector(){
+ let o=organisms.find(x=>x.id===selected),el=$('inspector');
+ if(!o){el.innerHTML='<h3>Ningún organismo seleccionado</h3><p>Haz clic en un organismo del cubo para examinarlo.</p>';return}
+ el.innerHTML=`<h3>Organismo #${o.id} <span style="color:#8be3c5;font-size:11px">GEN ${o.gen}</span></h3>
+ <p>Edad: ${o.age} pasos · Neuronas: ${o.neurons}</p><p>Posición: ${o.x.toFixed(1)}, ${o.y.toFixed(1)}, ${o.z.toFixed(1)}</p>
+ <p>Eficiencia: ${o.efficiency.toFixed(2)} · Tolerancia: ${o.tolerance.toFixed(2)}</p>
+ <p>Salud: ${Math.max(0,o.health??100).toFixed(0)} / 100 · Energía: ${o.energy.toFixed(0)} / 120</p><div class="meter"><i style="width:${o.energy/120*100}%"></i></div>`;
+}
+function updateUI(){
+ $('pop').textContent=organisms.length;$('age').textContent=age.toLocaleString('es-ES');$('gen').textContent=maxGen;
+ $('food').textContent=resources.filter(r=>r.type==='food').length;
+ updateInspector();
+}
+function loop(){if(!paused){let n=+$('speed').value;for(let i=0;i<n;i++)step();updateUI()}draw();requestAnimationFrame(loop)}
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(drag){let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;yaw+=dx*.008;pitch=clamp(pitch+dy*.008,-1.35,1.35);drag.x=e.clientX;drag.y=e.clientY}});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;let best=Infinity,id=null;for(let o of organisms){let p=project(o),d=Math.hypot(p.x-x,p.y-y);if(d<best&&d<18){best=d;id=o.id}}selected=id;updateInspector()}drag=null});
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*(e.deltaY<0?1.08:.92),.5,2.5)},{passive:false});
+$('toggle').onclick=()=>{if(!organisms.length)return;paused=!paused;$('toggle').textContent=paused?'▶ Reanudar':'Ⅱ Pausar';$('status').textContent=paused?'● EN PAUSA':'● SIMULANDO'};
+$('step').onclick=()=>{if(!organisms.length)return;paused=true;$('toggle').textContent='▶ Reanudar';$('status').textContent='● EN PAUSA';step();updateUI();draw()};
+$('new').onclick=()=>{if(confirm('¿Crear un universo nuevo? El estado actual se perderá si no lo has guardado.')){$('log').innerHTML='';reset();paused=false;$('toggle').textContent='Ⅱ Pausar';$('status').textContent='● SIMULANDO'}};
+$('speed').oninput=()=> $('speedVal').textContent=$('speed').value+'×';
+for(let id of ['foodCap','toxins','mutation'])$(id).oninput=()=>$(id+'Val').textContent=$(''+id).value+(id==='toxins'?'%':'');
+$('save').onclick=()=>{let data={version:'0.2.4',age,maxGen,nextId,organisms,resources,yaw,pitch,zoom};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='evolife-experiment.json';a.click();URL.revokeObjectURL(a.href);log('Experimento exportado a un archivo JSON.')};
+$('load').onclick=()=>{let input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=()=>{let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['0.2.3','0.2.4'].includes(d.version)||!Array.isArray(d.organisms)||!Array.isArray(d.resources))throw Error('Formato no compatible');age=d.age;maxGen=d.maxGen;nextId=d.nextId;organisms=d.organisms;resources=d.resources;yaw=d.yaw;pitch=d.pitch;zoom=d.zoom;selected=null;paused=true;$('toggle').textContent='▶ Reanudar';$('status').textContent='● EN PAUSA';log('Experimento cargado correctamente.');updateUI()}catch(e){alert('No se pudo cargar el archivo: '+e.message)}};r.readAsText(f)};input.click()};
+reset();loop();
+})();
+</script>
+</body>
+</html>

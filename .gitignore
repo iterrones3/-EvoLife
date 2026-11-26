@@ -1,0 +1,18 @@
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local experiment exports (keep these out of the repository)
+evolife-experiment.json
+*.local.json
+
+# Temporary files
+*.tmp
+*.log
