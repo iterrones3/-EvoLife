@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="EvoLife experimental artificial-life and neuroevolution releases.">
+<title>EvoLife — Versions & Live Demos</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#192330;--line:#2c3a49;--muted:#a9b8c8;--text:#f2f6fa;--accent:#8be0bd;--accent2:#a9c7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#203b3a 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1050px;margin:auto;padding:56px 22px 72px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:.78rem}h1{font-size:clamp(2.4rem,7vw,4.7rem);line-height:1.02;margin:.3rem 0 1rem;letter-spacing:-.05em}.intro{max-width:720px;color:var(--muted);font-size:1.1rem}.toplinks{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 42px}.toplinks a,.card a{color:var(--accent);text-decoration:none;font-weight:650}.toplinks a{border:1px solid var(--line);border-radius:999px;padding:9px 15px}.toplinks a:hover,.card a:hover{text-decoration:underline}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}.card{background:linear-gradient(145deg,#1c2936,#151e29);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;min-height:290px;box-shadow:0 12px 35px #0003}.version{color:var(--accent2);font-size:.85rem;font-weight:750;letter-spacing:.08em}.card h2{margin:.25rem 0 .65rem;font-size:1.45rem}.card p{color:var(--muted);margin:0 0 1rem}.actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:18px}.actions .run{background:var(--accent);color:#10221d;padding:9px 14px;border-radius:9px}.note{margin-top:32px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}footer{margin-top:42px;color:var(--muted);font-size:.9rem}footer a{color:var(--accent)}
+</style></head>
+<body><main>
+<div class="eyebrow">Artificial life · Experimental releases</div>
+<h1>EvoLife</h1>
+<p class="intro">A small artificial world where organisms sense, act, reproduce and evolve. Explore the releases, compare their ideas, and read the test reports and known limitations.</p>
+<div class="toplinks"><a href="../">Legacy demo · 0.2.4</a><a href="../README.md">Project README</a><a href="https://github.com/iterrones3/-EvoLife">GitHub repository</a></div>
+<section class="grid" aria-label="EvoLife versions">
+<article class="card"><div class="version">LATEST EXPERIMENT · 0.5</div><h2>Body evolution & toxin niche</h2><p>Body size becomes heritable and changes reach, energy use and movement costs. Highly tolerant organisms can exploit toxins as food.</p><div class="actions"><a class="run" href="v0.5/">Launch simulation ↗</a><a href="v0.5/PRUEBAS.md">Test report</a><a href="v0.5/ARQUITECTURA.md">Architecture</a></div></article>
+<article class="card"><div class="version">0.4</div><h2>Learning during life</h2><p>Reward-modulated plasticity adjusts an organism's connections during its lifetime. Learned adjustments are temporary and are not inherited.</p><div class="actions"><a class="run" href="v0.4/">Launch simulation ↗</a><a href="v0.4/PRUEBAS.md">Test report</a><a href="v0.4/LIMITACIONES.md">Limitations</a></div></article>
+<article class="card"><div class="version">0.3.1</div><h2>Detoxification & toxin metabolism</h2><p>Introduces heritable traits for reducing toxin damage and gaining energy from toxins above a metabolic threshold.</p><div class="actions"><a class="run" href="v0.3.1/">Launch simulation ↗</a><a href="v0.3.1/PRUEBAS.md">Test report</a><a href="v0.3.1/AUDITORIA.md">Audit</a></div></article>
+</section>
+<div class="note"><strong>Research note:</strong> these are experimental snapshots, not a guaranteed save-migration chain. Read each report carefully: a working mechanism does not automatically prove an evolutionary advantage. EvoLife is not a validated biological model.</div>
+<footer>Open source · MIT License · <a href="https://github.com/iterrones3/-EvoLife">Contribute on GitHub</a></footer>
+</main></body></html>

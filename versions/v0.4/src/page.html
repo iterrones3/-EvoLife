@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvoLife 0.3 — Neuroevolución</title>
+<style>
+:root{--line:#20384a;--text:#e8f2f8;--muted:#8da7b8;--green:#72f0b0;--red:#ff7185;--gold:#ffd479}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#142b3b 0,#071019 55%) #071019;color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#42d9b0,#327be8);display:grid;place-items:center;color:#06131d;font-weight:900;font-size:20px}
+h1{font-size:17px;margin:0}header small{color:var(--muted)}
+main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr);gap:14px}
+.panel{background:linear-gradient(160deg,#102333ee,#0a1722ee);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px}.wide{grid-column:1/-1}h2{font-size:13px;margin:0 0 10px;letter-spacing:.04em;text-transform:uppercase}h3{font-size:13px;margin:12px 0 6px}
+.head{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+#world{width:100%;height:520px;display:block;cursor:grab;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;padding:11px 14px;border-top:1px solid var(--line);align-items:center;color:var(--muted);font-size:12px}
+button,select,input{font:inherit}button{background:#173246;color:var(--text);border:1px solid #2b5065;border-radius:9px;padding:7px 11px;cursor:pointer;font-size:13px}button:hover{background:#20465d}button.primary,button.on{background:linear-gradient(135deg,#1d9c82,#2479a9);border-color:transparent}
+input[type=number]{width:78px;background:#0b1924;color:var(--text);border:1px solid #2b5065;border-radius:8px;padding:5px 7px}input[type=range]{accent-color:#5be0bb;width:110px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:11px}.stat{padding:8px;border:1px solid var(--line);border-radius:10px;background:#0b1924}.stat b{display:block;font-size:19px}.stat span{color:var(--muted);font-size:10px;text-transform:uppercase}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}.muted{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr auto auto;gap:6px 8px;align-items:center;font-size:12px}.grid2 output{color:var(--gold);min-width:36px}
+.chart{width:100%;height:70px;display:block;background:#0b1924;border:1px solid var(--line);border-radius:8px}
+.log{max-height:220px;overflow:auto;font-size:11px;color:#b9cbd5}.log div{border-left:2px solid #31576a;padding:2px 8px;margin-bottom:5px}
+.scroll{overflow:auto;max-height:640px}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}tr.click{cursor:pointer}tr.click:hover,tr.sel{background:#173246}
+#net{width:100%;min-width:640px;display:block;font:11px system-ui}#net .e{cursor:pointer}#net .n{cursor:pointer}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:10px;border:1px solid var(--line);margin-right:5px}.tag.new{color:var(--gold);border-color:var(--gold)}.tag.inh{color:#9bc8ff;border-color:#47719c}
+#detail{min-height:20px;margin:6px 0;color:var(--gold);font-size:12px}
+details summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:10px}
+footer{max-width:1450px;margin:auto;padding:0 16px 20px;color:#708b9d;font-size:11px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#world{height:420px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="logo">E</div><div><h1>EVOLIFE <span style="color:#7de4c1">0.3</span></h1><small>Neuroevolución en un universo cúbico</small></div></header>
+<main>
+<section class="panel">
+ <div class="head"><span>Arrastra para rotar · rueda para acercar · clic en un organismo</span><span id="status" role="status">● SIMULANDO</span></div>
+ <canvas id="world" aria-label="Ecosistema tridimensional"></canvas>
+ <div class="row">
+  <button class="primary" id="toggle">Ⅱ Pausar</button><button id="step">＋1 paso</button><button id="save">Guardar</button><button id="load">Cargar</button>
+  <label>Velocidad <input id="speed" type="range" min="1" max="60" value="5"> <b id="speedVal">5×</b></label><span id="perf"></span>
+ </div>
+ <div class="row">
+  <label>Organismos iniciales <input id="initial" type="number" min="1" max="200" value="120"></label>
+  <label>Semilla <input id="seed" type="number" min="1" max="999999999"></label>
+  <button id="new">↻ Nuevo universo</button><span id="warn" style="color:var(--gold)"></span>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="pop">0</b><span>Vivos</span></div><div class="stat"><b id="age">0</b><span>Edad</span></div><div class="stat"><b id="gen">0</b><span>Gen. máxima</span></div>
+  <div class="stat"><b id="food">0</b><span>Alimento</span></div><div class="stat"><b id="avgH">0</b><span>Neuronas int. (media)</span></div><div class="stat"><b id="avgC">0</b><span>Conexiones (media)</span></div>
+ </div>
+</section>
+<aside class="side">
+ <section class="panel pad"><h2>Evolución de la población</h2>
+  <div class="muted">Organismos vivos <b id="l0"></b></div><canvas class="chart" id="c0"></canvas>
+  <div class="muted">Neuronas internas (media) <b id="l1"></b></div><canvas class="chart" id="c1"></canvas>
+  <div class="muted">Conexiones (media) <b id="l2"></b></div><canvas class="chart" id="c2"></canvas>
+  <p class="muted">Que una cifra suba o baje no demuestra por sí solo una adaptación.</p>
+ </section>
+ <section class="panel pad"><h2>Condiciones</h2>
+  <div class="grid2" id="env"></div>
+  <details><summary>Probabilidades de mutación (por nacimiento)</summary><div class="grid2" id="muts"></div></details>
+  <details><summary>Coste energético del cerebro (por paso)</summary><div class="grid2" id="costs"></div></details>
+  <p class="muted">Leyenda: <span style="color:#69efaa">● alimento</span> <span style="color:#ff667d">● toxina</span> <span style="color:#d5a0ff">● dual</span> <span style="color:#a8b7c4">● neutra</span>. Cada organismo tiene el color de su linaje.</p>
+ </section>
+ <section class="panel pad"><h2>Diario</h2><div class="log" id="log"></div></section>
+</aside>
+<section class="panel pad wide">
+ <h2>Inspector cerebral</h2>
+ <div class="row" style="border:0;padding:0">
+  <button id="pickOld">Más antiguo</button><button id="pickGen">Mayor generación</button><button id="pickKids">Más descendientes</button><button id="pickBig">Cerebro más grande</button>
+ </div>
+ <div id="summary" class="muted" style="margin-top:10px">Selecciona un organismo.</div>
+ <div class="tabs" id="tabs"></div>
+ <div id="detail"></div>
+ <div id="view" class="scroll"></div>
+</section>
+</main>
+<footer>Simulación experimental de vida artificial. No es un modelo biológico validado ni implica inteligencia o consciencia. Los organismos aprenden durante su vida (regla hebbiana modulada por la recompensa, con un gen de plasticidad que evoluciona); lo aprendido no se hereda.</footer>
+<script id="engine">
+/*ENGINE*/
+</script>
+<script id="ui">
+(()=>{
+'use strict';
+const E=window.Evo,$=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let W,paused=false,sel=null,tab='net',yaw=-.55,pitch=.35,zoom=1,drag=null,lastPanel=0,lastView=0,stepsDone=0,perfT=performance.now(),netKey='';
+
+/* ---------- controles ---------- */
+const sliders=[
+ ['env','foodCap','Máximo de alimento',0,450,10],['env','foodRate','Alimento por paso',0,3,.05],['env','toxins','Toxinas',0,100,1],['env','maxPop','Población máxima',10,300,10],
+ ['muts','mut.scale','Intensidad global',0,3,.1],['muts','mut.weight','Cambio de cada peso',0,.6,.01],['muts','mut.addConn','Crear conexión',0,1,.01],['muts','mut.delConn','Eliminar conexión',0,1,.01],
+ ['muts','mut.addNeuron','Añadir neurona',0,1,.01],['muts','mut.delNeuron','Eliminar neurona',0,1,.01],['muts','mut.dupNeuron','Duplicar neurona',0,1,.01],['muts','mut.dupConn','Duplicar conexión',0,1,.01],
+ ['muts','mut.param','Parámetro neuronal',0,1,.01],['muts','mut.body','Rasgo corporal',0,1,.01],
+ ['costs','cost.neuron','Por neurona interna',0,.01,.0001],['costs','cost.conn','Por conexión',0,.003,.0001],['costs','cost.learn','Por plasticidad',0,.05,.001],
+ ['env','learn.scale','Aprendizaje (ritmo)',0,.1,.001],['env','learn.decay','Aprendizaje (olvido)',0,.01,.0005],['env','season','Estaciones (pasos, 0 = no)',0,5000,100]];
+const getC=k=>k.split('.').reduce((o,p)=>o[p],W.config);
+const setC=(k,v)=>{const p=k.split('.');if(p.length>1)W.config[p[0]][p[1]]=v;else W.config[k]=v};
+for(const [box,key,label,min,max,st] of sliders){
+ $(box).insertAdjacentHTML('beforeend',`<label for="s_${key}">${label}</label><input type="range" id="s_${key}" min="${min}" max="${max}" step="${st}"><output id="o_${key}"></output>`);
+ $('s_'+key).oninput=e=>{setC(key,+e.target.value);$('o_'+key).textContent=e.target.value};
+}
+function syncControls(){for(const [,key] of sliders){$('s_'+key).value=getC(key);$('o_'+key).textContent=+(+getC(key)).toFixed(4)}$('seed').value=W.seed}
+function setPaused(p){
+ paused=p||!W.organisms.length;
+ $('toggle').textContent=paused?'▶ Reanudar':'Ⅱ Pausar';
+ $('status').textContent=!W.organisms.length?'● UNIVERSO EXTINTO':paused?'● EN PAUSA':'● SIMULANDO';
+}
+function warn(){const n=+$('initial').value;$('warn').textContent=n<80?'Con pocos cerebros aleatorios la extinción es probable.':''}
+$('initial').oninput=warn;
+function newWorld(seed){
+ const initial=clamp(Math.round(+$('initial').value)||120,1,200);$('initial').value=initial;
+ const config=W?{...W.config,initial}:{initial};
+ W=E.createWorld(seed,config);sel=null;syncControls();setPaused(false);select(W.organisms[0]?.id);panels();
+}
+$('new').onclick=()=>{
+ if(!confirm('¿Crear un universo nuevo? El actual se perderá si no lo has guardado.'))return;
+ // si la semilla no se ha cambiado, se usa una nueva; si se ha escrito otra, se respeta
+ const typed=Math.floor(+$('seed').value);
+ newWorld(typed>0&&typed!==W.seed?typed:1+Math.floor(Math.random()*999999));
+};
+$('toggle').onclick=()=>{setPaused(!paused)};
+$('step').onclick=()=>{setPaused(true);E.step(W);setPaused(true);panels();inspector(true)};
+$('speed').oninput=()=>$('speedVal').textContent=$('speed').value+'×';
+$('save').onclick=()=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([E.serialize(W)],{type:'application/json'}));
+ a.href=url;a.download=`evolife-0.3-semilla${W.seed}-t${W.age}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+function loadText(text){
+ const next=E.load(text); // si falla, el universo actual no se toca
+ const previous=W;
+ const show=world=>{W=world;sel=null;$('initial').value=W.config.initial;warn();syncControls();setPaused(true);select(W.organisms[0]?.id);panels()};
+ try{show(next)}catch(e){show(previous);throw e}
+}
+$('load').onclick=()=>{
+ const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ i.onchange=()=>{const f=i.files[0];if(f)f.text().then(loadText).catch(e=>alert('No se pudo cargar: '+e.message))};i.click();
+};
+
+/* ---------- mundo 3D ---------- */
+function project(p){
+ const x=p.x-50,y=p.y-50,z=p.z-50,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const rx=x*cy-z*sy,rz=x*sy+z*cy,ry=y*cp-rz*sp,depth=y*sp+rz*cp;
+ const scale=Math.min(canvas.clientHeight*.0056,canvas.clientWidth*.0062)*zoom/(1+depth*.004);
+ return{x:canvas.clientWidth/2+rx*scale,y:canvas.clientHeight/2+ry*scale,scale,depth};
+}
+const RES={food:'#69efaa',toxin:'#ff667d',neutral:'#a8b7c4',dual:'#d5a0ff'};
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+ if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr)){canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const c=[[0,0,0],[100,0,0],[100,100,0],[0,100,0],[0,0,100],[100,0,100],[100,100,100],[0,100,100]].map(p=>project({x:p[0],y:p[1],z:p[2]}));
+ ctx.strokeStyle='#4d8196';ctx.lineWidth=1;ctx.beginPath();
+ for(const [a,b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){ctx.moveTo(c[a].x,c[a].y);ctx.lineTo(c[b].x,c[b].y)}
+ ctx.stroke();
+ const items=[...W.resources.map(r=>({p:project(r),r})),...W.organisms.map(o=>({p:project(o),o}))].sort((a,b)=>b.p.depth-a.p.depth);
+ for(const {p,r,o} of items){
+  const rad=o?clamp(2+p.scale*.35,2.5,7):2.3;
+  ctx.globalAlpha=o?(o.resting?.5:1):.65;ctx.fillStyle=o?(o.id===sel?'#ffc66d':`hsl(${o.hue} 85% 68%)`):RES[r.type];
+  ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill();
+  if(o){ctx.strokeStyle=o.id===sel?'#fff':'#ffffff99';ctx.lineWidth=o.id===sel?2:.7;ctx.beginPath();ctx.arc(p.x,p.y,o.id===sel?rad+5:rad,0,7);ctx.stroke()}
+ }
+ ctx.globalAlpha=1;
+}
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.008;pitch=clamp(pitch+dy*.008,-1.35,1.35);drag.x=e.clientX;drag.y=e.clientY});
+canvas.addEventListener('pointerup',e=>{
+ if(drag&&drag.moved<6){const r=canvas.getBoundingClientRect();let best=18,id=null;
+  for(const o of W.organisms){const p=project(o),d=Math.hypot(p.x-(e.clientX-r.left),p.y-(e.clientY-r.top));if(d<best){best=d;id=o.id}}
+  if(id){setPaused(true);select(id)}}
+ drag=null;
+});
+canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*(e.deltaY<0?1.08:.92),.5,2.5)},{passive:false});
+
+/* ---------- panel lateral ---------- */
+function chart(id,key,color){
+ const c=$(id),w=c.clientWidth,h=c.clientHeight;c.width=w;c.height=h;const g=c.getContext('2d'),d=W.stats;
+ const max=Math.max(1e-9,...d.map(s=>s[key]))*1.1,t0=d[0]?.t||0,t1=Math.max(t0+1,d.at(-1)?.t||1);
+ g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();
+ d.forEach((s,i)=>{const x=(s.t-t0)/(t1-t0)*w,y=h-s[key]/max*(h-4)-2;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+}
+function panels(){
+ const n=W.organisms.length,avg=f=>n?(W.organisms.reduce((a,o)=>a+f(o),0)/n).toFixed(1):'0';
+ $('pop').textContent=n;$('age').textContent=W.age.toLocaleString('es-ES');$('gen').textContent=W.maxGen;
+ $('food').textContent=W.resources.filter(r=>r.type==='food').length;
+ $('avgH').textContent=avg(o=>E.hiddenCount(o.genome));$('avgC').textContent=avg(o=>o.genome.conns.length);
+ chart('c0','pop','#65dfff');chart('c1','h','#ffd479');chart('c2','c','#72f0b0');
+ const last=W.stats.at(-1);if(last){$('l0').textContent=last.pop;$('l1').textContent=last.h.toFixed(2);$('l2').textContent=last.c.toFixed(1)}
+ const box=$('log');box.textContent='';
+ for(const ev of W.events.slice(-40).reverse()){const d=document.createElement('div');d.textContent=`t=${ev.t} · ${ev.text}`;box.append(d)}
+}
+
+/* ---------- inspector ---------- */
+const TABS={net:'Red',conns:'Conexiones',io:'Sensores y salidas',muts:'Mutaciones',diff:'Comparación',line:'Linaje'};
+for(const k in TABS){const b=document.createElement('button');b.textContent=TABS[k];b.dataset.tab=k;b.onclick=()=>{tab=k;$('detail').textContent='';inspector(true)};$('tabs').append(b)}
+function select(id){sel=id??null;netKey='';$('detail').textContent='';$('view').scrollTop=0;inspector(true)}
+const best=f=>{if(W.organisms.length)setPaused(true),select(W.organisms.reduce((a,b)=>f(b)>f(a)?b:a).id)};
+$('pickOld').onclick=()=>best(o=>o.age);$('pickGen').onclick=()=>best(o=>o.gen);$('pickKids').onclick=()=>best(o=>o.children);$('pickBig').onclick=()=>best(o=>E.hiddenCount(o.genome)*1000+o.genome.conns.length);
+const name=id=>id<E.NI?E.SENSORS[id]:id<E.NI+E.NO?E.OUTPUTS[id-E.NI]:'N'+id;
+const origin=(by,id)=>by===0?'<span class="tag">fundador</span>':by===id?'<span class="tag new">nueva</span>':`<span class="tag inh">heredada de #${by}</span>`;
+const table=(head,rows)=>rows.length?`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`:'<p class="muted">Nada que mostrar.</p>';
+const row=cells=>`<tr>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+const f2=v=>(+v).toFixed(2);
+
+function inspector(force){
+ for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tab===tab);
+ const o=W.organisms.find(x=>x.id===sel),rec=sel&&W.genealogy[sel];
+ if(!rec){$('summary').textContent=sel?`El organismo #${sel} ya no tiene descendientes vivos y su registro se ha depurado.`:'Selecciona un organismo.';$('view').textContent='';netKey='';return}
+ const genome=o?o.genome:E.genomeAt(W,sel);
+ const parent=rec.p?`<a href="#" data-go="${rec.p}" style="color:#8be3c5">#${rec.p}</a>`:'ninguno (fundador)';
+ $('summary').innerHTML=`<b style="color:var(--text)">Organismo #${rec.id}</b> · generación ${rec.gen} · progenitor ${parent} · linaje del fundador #${rec.root}<br>
+ ${genome.nodes.length-E.NI-E.NO} neuronas internas · ${genome.conns.length} conexiones · ${E.NI} sensores · ${E.NO} salidas<br>`+
+ (o?`Edad ${o.age} · energía ${o.energy.toFixed(0)}/120 · salud ${o.health.toFixed(0)}/100 · comidas ${o.eaten} · hijos ${o.children} · ${o.resting?'descansando':'activo'}<br>
+ Velocidad ${f2(o.speed)} · eficiencia ${f2(o.efficiency)} · tolerancia ${f2(o.tolerance)} · plasticidad ${f2(o.plasticity)} · pesos aprendidos: ${Object.keys(o.learned).length}`
+ :`Muerto en t=${rec.died} (${esc(rec.cause)}). Cerebro reconstruido desde la genealogía.`);
+ const view=$('view');
+ if(tab==='net'){drawNet(o,genome,rec,force);return}
+ if(!force&&tab!=='io')return;
+ netKey='';
+ const top=view.scrollTop;
+ if(tab==='conns'){const lw=o?o.learned:{};view.innerHTML=table(['Desde','Hacia','Peso','Origen'],[...genome.conns].sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)).map(c=>row([esc(name(c.f)),esc(name(c.t)),f2(c.w+(lw[c.id]||0))+(lw[c.id]?'*':''),origin(c.by,rec.id)])))+(o&&Object.keys(lw).length?'<p class="muted">* peso efectivo: incluye el ajuste aprendido en vida, que no se hereda.</p>':'')}
+ else if(tab==='io')view.innerHTML=o?`<h3>Sensores (valor actual)</h3>${table(['Sensor','Valor'],E.SENSORS.map((s,i)=>row([s,f2(o.inputs[i])])))}<h3>Salidas</h3>${table(['Salida','Valor'],E.OUTPUTS.map((s,i)=>row([s,f2(o.outputs[i])])))}`:'<p class="muted">Solo disponible en organismos vivos.</p>';
+ else if(tab==='muts'){
+  const chain=E.lineage(W,rec.id),rows=[];
+  for(const r of [...chain].reverse())for(const m of r.muts)rows.push(row([r.id===rec.id?'<span class="tag new">nueva</span>':'<span class="tag inh">heredada</span>',`#${r.id} (gen ${r.gen})`,esc(m.text)]));
+  view.innerHTML=`<p class="muted">Nuevas: ${rec.muts.length} · heredadas: ${rows.length-rec.muts.length} · ajustes aprendidos en vida: ${o?Object.keys(o.learned).length:0} (no se heredan). Una mutación heredada puede haber sido modificada o borrada después.</p>`+table(['Tipo','Surgió en','Cambio'],rows.slice(0,400))+(rows.length>400?`<p class="muted">Se muestran las 400 más recientes de ${rows.length}.</p>`:'');
+ }else if(tab==='diff'){
+  const founder=W.genealogy[rec.root]||E.lineage(W,rec.id)[0];
+  const block=(title,base)=>{
+   if(!base)return`<h3>${title}</h3><p class="muted">No hay progenitor: es un fundador.</p>`;
+   const d=E.diffGenomes(base,genome),L=[];
+   for(const n of d.addedNodes)L.push(row(['+ neurona','N'+n.id]));
+   for(const n of d.removedNodes)L.push(row(['− neurona','N'+n.id]));
+   for(const c of d.addedConns)L.push(row(['+ conexión',`${esc(name(c.f))} → ${esc(name(c.t))} (${f2(c.w)})`]));
+   for(const c of d.removedConns)L.push(row(['− conexión',`${esc(name(c.f))} → ${esc(name(c.t))}`]));
+   for(const c of d.changedWeights)L.push(row(['peso',`${esc(name(c.f))} → ${esc(name(c.t))}: ${f2(c.old)} → ${f2(c.w)}`]));
+   for(const n of d.changedNodes)L.push(row(['neurona',`${esc(name(n.id))}: sesgo ${f2(n.old.b)}→${f2(n.b)}, inercia ${f2(n.old.tau)}→${f2(n.tau)}, ${E.ACTS[n.old.act]}→${E.ACTS[n.act]}`]));
+   return`<h3>${title}</h3><p class="muted">Neuronas internas ${base.nodes.length-E.NI-E.NO} → ${genome.nodes.length-E.NI-E.NO} · conexiones ${base.conns.length} → ${genome.conns.length}</p>`+table(['Cambio','Detalle'],L);
+  };
+  view.innerHTML=block('Respecto a su progenitor'+(rec.p?` #${rec.p}`:''),rec.p?E.genomeAt(W,rec.p):null)+block(`Respecto al cerebro original del fundador #${rec.root}`,founder.g0);
+ }else if(tab==='line'){
+  const chain=E.lineage(W,rec.id).reverse();
+  view.innerHTML='<p class="muted">Del organismo seleccionado hasta el fundador. Pulsa una fila para ver el cerebro de ese antepasado.</p>'+table(['Organismo','Gen','Nació (t)','Neuronas','Conexiones','Mutaciones en este nacimiento'],
+   chain.map(r=>`<tr class="click" data-go="${r.id}">${['#'+r.id,r.gen,r.born,r.h,r.c,r.muts.map(m=>esc(m.text)).join('; ')||(r.p?'copia exacta':'fundador')].map(c=>`<td>${c}</td>`).join('')}</tr>`));
+ }
+ view.scrollTop=top;
+}
+document.querySelector('main').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();select(+t.dataset.go)}});
+
+/* ---------- gráfico de la red ---------- */
+function drawNet(o,g,rec,force){
+ const view=$('view'),key=rec.id+':'+g.conns.length+':'+g.nodes.length+':'+!!o;
+ if(netKey!==key||!view.querySelector('#net')){
+  netKey=key;
+  const H=E.NI*19+30,pos=new Map(),hidden=g.nodes.filter(n=>n.k==='h');
+  for(let i=0;i<E.NI;i++)pos.set(i,[140,22+i*19]);
+  for(let i=0;i<E.NO;i++)pos.set(E.NI+i,[640,40+i*(H-70)/(E.NO-1)]);
+  hidden.forEach((n,i)=>pos.set(n.id,[300+(i%3)*90,40+(i+.5)*(H-70)/hidden.length]));
+  let svg=`<svg id="net" viewBox="0 0 780 ${H}">`;
+  for(const c of g.conns){
+   const a=pos.get(c.f),b=pos.get(c.t);
+   const d=c.f===c.t?`M${a[0]} ${a[1]} c -30 -34, 30 -34, 0 0`:`M${a[0]} ${a[1]} C${(a[0]+b[0])/2} ${a[1]}, ${(a[0]+b[0])/2} ${b[1]}, ${b[0]} ${b[1]}`;
+   const attrs=`d="${d}" fill="none"`;
+   svg+=`<g class="e" data-c="${c.id}"><path ${attrs} stroke="${c.w>=0?'#4fd8a0':'#ff7185'}" stroke-width="${(.6+Math.abs(c.w)*.8).toFixed(2)}" opacity=".65" ${c.by===rec.id&&rec.p?'stroke-dasharray="6 4"':''}/><path ${attrs} stroke="transparent" stroke-width="9"/></g>`;
+  }
+  for(const n of g.nodes){
+   const [x,y]=pos.get(n.id);
+   svg+=`<g class="n" data-n="${n.id}"><circle cx="${x}" cy="${y}" r="7" fill="#203747" stroke="${n.by===0?'#7d9aab':n.by===rec.id?'#ffd479':'#9bc8ff'}" stroke-width="2"/>`+
+    `<text x="${n.k==='i'?x-13:n.k==='o'?x+13:x}" y="${n.k==='h'?y-11:y+4}" text-anchor="${n.k==='i'?'end':n.k==='o'?'start':'middle'}" fill="#c4d5df">${name(n.id)}</text></g>`;
+  }
+  view.innerHTML='<p class="muted">Verde: peso positivo · rojo: negativo · grosor: intensidad · discontinua: conexión nueva en este organismo. Borde gris: del fundador · azul: heredada · dorado: nueva. El relleno muestra la actividad actual. Pulsa una conexión o neurona.</p>'+svg+'</svg>';
+  view.querySelector('#net').onclick=e=>{
+   const c=e.target.closest('[data-c]'),n=e.target.closest('[data-n]');
+   if(c){const x=g.conns.find(k=>k.id===+c.dataset.c);$('detail').innerHTML=`Conexión ${x.id}: ${name(x.f)} → ${name(x.t)} · peso ${x.w.toFixed(4)} ${origin(x.by,rec.id)}`}
+   else if(n){const x=g.nodes.find(k=>k.id===+n.dataset.n);const live=W.organisms.find(k=>k.id===rec.id);
+    $('detail').innerHTML=`${name(x.id)} · ${x.k==='i'?'sensor':`sesgo ${f2(x.b)} · inercia ${f2(x.tau)} · activación ${E.ACTS[x.act]}`}${live?` · valor ${f2(live.state[live.genome.nodes.findIndex(k=>k.id===x.id)])}`:''} · ${g.conns.filter(k=>k.t===x.id).length} entradas, ${g.conns.filter(k=>k.f===x.id).length} salidas ${origin(x.by,rec.id)}`}
+  };
+ }
+ if(o)g.nodes.forEach((n,i)=>{const el=view.querySelector(`[data-n="${n.id}"] circle`),v=clamp(o.state[i],-1,1);if(el)el.setAttribute('fill',Math.abs(v)<.05?'#203747':v>0?`hsl(155 80% ${20+v*45}%)`:`hsl(350 85% ${20-v*45}%)`)});
+}
+
+/* ---------- bucle: como máximo ~14 ms de simulación por fotograma ---------- */
+function loop(now){
+ if(!paused){
+  const target=+$('speed').value,t0=performance.now();
+  for(let i=0;i<target&&W.organisms.length&&performance.now()-t0<14;i++){E.step(W);stepsDone++}
+  if(!W.organisms.length){setPaused(true);panels()}
+ }
+ draw();
+ if(now-lastPanel>300){lastPanel=now;if(!paused)panels()}
+ if(!paused&&now-lastView>500){lastView=now;inspector(false)}
+ if(now-perfT>1000){$('perf').textContent=paused?'':`${Math.round(stepsDone*1000/(now-perfT))} pasos/s`;stepsDone=0;perfT=now}
+ requestAnimationFrame(loop);
+}
+window.EvoUI={get world(){return W},select,loadText,newWorld,setPaused};
+newWorld(2026);warn();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
