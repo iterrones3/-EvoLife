@@ -1,0 +1,11 @@
+EvoLife GitHub release bundle
+
+Root files to upload:
+- README.md
+- versions/index.html
+- versions/v0.3.1/ (complete snapshot)
+- versions/v0.4/ (complete snapshot)
+- versions/v0.5/ (complete snapshot; PRUEBAS.md heading corrected from 0.4 to 0.5)
+
+Preserve the existing repository-root index.html, LICENSE and other files.
+No code changes were made to the three simulation engines in this packaging step.
